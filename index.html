@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROYAL CHATTER</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:white;text-align:center;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#482078,#10091d 55%,#050308);
+ padding:25px 15px;
+}
+h1{color:#ffd76a;letter-spacing:3px;text-shadow:0 0 18px #d99bff}
+.sub{color:#e2c6ff;margin-top:-8px;font-weight:bold;letter-spacing:1px}
+.panel{
+ max-width:420px;margin:25px auto;padding:25px 18px;
+ border:1px solid #d6a94c;border-radius:22px;
+ background:#130c20dd;box-shadow:0 0 30px #8d39b8;
+}
+.gift{font-size:60px;margin:12px;text-shadow:0 0 20px rgba(255,215,106,0.6)}
+button{
+ width:100%;padding:15px;margin:9px 0;border:0;
+ border-radius:12px;font-size:16px;font-weight:bold;
+ cursor:pointer;
+}
+.join{background:#229ed9;color:white;box-shadow:0 0 15px rgba(34,158,217,0.45)}
+.verify{background:#d6a94c;color:#160d20;box-shadow:0 0 15px rgba(214,169,76,0.4)}
+.spin{background:linear-gradient(90deg,#a34cff,#edbd55);color:white;box-shadow:0 0 18px rgba(163,76,255,0.5)}
+.spin:disabled{background:#555;color:#aaa;cursor:not-allowed;box-shadow:none}
+#wheel{
+ width:230px;height:230px;border-radius:50%;margin:20px auto;
+ border:7px solid #e9bd59;
+ background:conic-gradient(#8d36bd 0 60deg,#171027 60deg 120deg,
+ #8d36bd 120deg 180deg,#171027 180deg 240deg,
+ #8d36bd 240deg 300deg,#171027 300deg);
+ box-shadow:0 0 25px #c17aff;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ font-size:22px;font-weight:bold;gap:6px;
+}
+#status{color:#ffd76a;min-height:24px;font-weight:bold}
+small{color:#c9b9d7}
+</style>
+</head>
+<body>
+
+<h1>👑 ROYAL CHATTER 👑</h1>
+<p class="sub">💎 THE ROYAL GIFT CHALLENGE 💎</p>
+
+<div class="panel">
+ <div class="gift">🎁</div>
+ <h2>WELCOME TO THE ROYAL GAME</h2>
+ <p>Join our official channel to unlock your spin!</p>
+
+ <a href="https://t.me/OWNER_NAGI_OP" target="_blank" style="text-decoration:none">
+  <button class="join">📢 JOIN OUR CHANNEL</button>
+ </a>
+
+ <button class="verify" onclick="verifyJoin()">✅ VERIFY JOIN</button>
+
+ <div id="wheel">
+  <span>💎</span>
+  <span>ROYAL</span>
+ </div>
+
+ <button class="spin" id="spinBtn" disabled onclick="spin()">
+  🔒 SPIN LOCKED
+ </button>
+
+ <p id="status">Join the channel and verify first.</p>
+ <small>One spin every 24 hours · Free participation</small>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+let verified = false;
+
+async function verifyJoin(){
+ const status = document.getElementById("status");
+ status.textContent = "Checking membership...";
+
+ try {
+   const response = await fetch("/api/verify", {
+     method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({
+       initData: tg?.initData || ""
+     })
+   });
+
+   const result = await response.json();
+
+   if(result.joined === true){
+     verified = true;
+     document.getElementById("spinBtn").disabled = false;
+     document.getElementById("spinBtn").textContent = "🎰 SPIN NOW";
+     status.textContent = "✅ Membership verified!";
+   } else {
+     status.textContent = "❌ Please join the channel first.";
+   }
+ } catch(error) {
+   status.textContent = "Verification server is not connected yet.";
+ }
+}
+
+function spin(){
+ if(!verified) return;
+ document.getElementById("status").textContent =
+   "Spin system is waiting for the secure game server.";
+}
+</script>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</body>
+</html>
